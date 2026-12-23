@@ -1,5 +1,5 @@
 ---
-# Deploys the bank to an Ubuntu 22.04/24.04 server with HTTPS.
+# Deploys the bank to an Ubuntu 22.04/24.04/26.04 server with HTTPS.
 #   ansible-playbook -i src/ansible/inventory.ini src/ansible/deploy.yml --private-key key.pem
 # Open ports 22, 80 and 443 in the cloud firewall (AWS security group) first.
 - name: Deploy the Secure Banking System
@@ -15,12 +15,16 @@
       ansible.builtin.assert:
         that:
           - domain is defined
+          - domain | length > 0
           - "'CHANGE_ME' not in domain"
-        fail_msg: Set ansible_host and domain in src/ansible/inventory.ini
+        fail_msg: "Set ansible_host and domain in src/ansible/inventory.ini"
 
     - name: Install Docker and tools
       ansible.builtin.apt:
-        name: [docker.io, docker-compose-v2, openssl]
+        name:
+          - docker.io
+          - docker-compose-v2
+          - openssl
         state: present
         update_cache: true
 
@@ -46,6 +50,7 @@
           - --exclude=dist
           - --exclude=.env
           - --exclude=backups
+          - --exclude=.git
           - -C
           - "{{ playbook_dir }}/.."
           - .
@@ -53,32 +58,41 @@
       become: false
       changed_when: true
 
-    - name: Copy the release to the server
+    - name: Upload release archive to the server
+      ansible.builtin.copy:
+        src: "{{ release_archive }}"
+        dest: "{{ release_archive }}"
+        mode: "0600"
+
+    - name: Extract release archive on the server
       ansible.builtin.unarchive:
         src: "{{ release_archive }}"
         dest: "{{ app_dir }}/src"
+        remote_src: true
 
-    - name: Create .env with random secrets (first deployment only, never overwritten)
+    - name: Create .env with secrets (first deployment only, never overwritten)
       ansible.builtin.shell: |
         set -eu
         umask 077
         {
-          echo "JWT_SECRET=$(openssl rand -hex 32)"
-          echo "ENC_KEY=$(openssl rand -hex 32)"
-          echo "BACKUP_PASSPHRASE=$(openssl rand -hex 32)"
-          echo "MONGO_USER=bank"
-          echo "MONGO_PASS=$(openssl rand -hex 24)"
+          echo "JWT_SECRET={{ jwt_secret | default('') | length > 0 | ternary(jwt_secret, lookup('pipe', 'openssl rand -hex 32')) }}"
+          echo "ENC_KEY={{ enc_key | default('') | length > 0 | ternary(enc_key, lookup('pipe', 'openssl rand -hex 32')) }}"
+          echo "BACKUP_PASSPHRASE={{ backup_passphrase | default('') | length > 0 | ternary(backup_passphrase, lookup('pipe', 'openssl rand -hex 32')) }}"
+          echo "MONGO_USER={{ mongo_user | default('bank') }}"
+          echo "MONGO_PASS={{ mongo_pass | default('') | length > 0 | ternary(mongo_pass, lookup('pipe', 'openssl rand -hex 24')) }}"
         } > .env
       args:
         chdir: "{{ app_dir }}/src"
         creates: "{{ app_dir }}/src/.env"
         executable: /bin/bash
+      no_log: true
 
     - name: Set the public domain in .env
       ansible.builtin.lineinfile:
         path: "{{ app_dir }}/src/.env"
         regexp: "^DOMAIN="
         line: "DOMAIN={{ domain }}"
+        create: true
         mode: "0600"
 
     - name: Build and start the containers
