@@ -125,6 +125,9 @@
       ansible.builtin.uri:
         url: "https://{{ domain }}/api/health"
         validate_certs: "{{ domain != 'localhost' }}"
+        timeout: 15
+      delegate_to: localhost
+      become: false
       register: health
       retries: 12
       delay: 10
