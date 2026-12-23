@@ -32,8 +32,8 @@ pipeline {
 
         string(
             name: 'PRODUCTION_HEALTH_URL',
-            defaultValue: 'http://13.60.217.94',
-            description: 'Production health/frontend URL reachable from Jenkins'
+            defaultValue: 'https://13-60-217-94.sslip.io/api/health',
+            description: 'Production health URL reachable from Jenkins'
         )
     }
 
@@ -265,10 +265,7 @@ pipeline {
 
         stage('Production Deployment') {
             when {
-                allOf {
-                    branch 'main'
-                    expression { return params.DEPLOY_PRODUCTION }
-                }
+                expression { return params.DEPLOY_PRODUCTION }
             }
 
             stages {
@@ -321,7 +318,7 @@ mongo_pass: "${MONGO_PASS}"
 jwt_secret: "${JWT_SECRET}"
 enc_key: "${ENC_KEY}"
 backup_passphrase: "${BACKUP_PASSPHRASE}"
-cookie_secure: "false"
+cookie_secure: "true"
 EOF
 
                                 ansible-playbook \
