@@ -1,0 +1,16 @@
+digraph G {
+ graph [rankdir=LR, fontname="Helvetica", fontsize=18, labelloc=t, label="Information Architecture", nodesep=0.3, ranksep=0.45, dpi=110, bgcolor=white];
+ node [shape=box, style="rounded,filled", fillcolor="#eef2ff", color="#4f46e5", fontname="Helvetica", fontsize=12];
+ edge [fontname="Helvetica", fontsize=10, color="#475569"];
+ App [label="Secure Bank", fillcolor="#c7d2fe"]; Pub [label="Signed out"]; In [label="Signed in (MFA required)"]; App->Pub; App->In;
+ Pub->{Login Register Forgot}; Forgot->Reset; Login->Face; Face [label="Face ID step\n(if registered)"]; Forgot [label="Forgot password"]; Reset [label="Reset password\n(e-mail link)"];
+ In->{Overview Send History Payees Cards Goals Security Admin Audit};
+ Overview->O1; O1 [shape=note,label="Balance card\nDeposit / Withdraw\nCash-flow chart\nRecent activity"];
+ Send->S1; S1 [shape=note,label="1 Details\n2 Review\n3 Done"];
+ History->H1; H1 [shape=note,label="Search, filters\nCSV statement"];
+ Payees->P1; P1 [shape=note,label="Add / remove"];
+ Cards->C1; C1 [shape=note,label="New, pay, limit\nfreeze, reveal, close"];
+ Goals->G1; G1 [shape=note,label="Create, add\ntake, delete"];
+ Security->Se; Se [shape=note,label="Two-factor, Face ID\nFreeze account\nChange password\nSecurity activity"];
+ Admin [label="Admin\n(admin role)"]; Audit [label="Audit log\n(auditor role)"];
+}

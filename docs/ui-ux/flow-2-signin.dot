@@ -1,0 +1,8 @@
+digraph G {
+ graph [rankdir=TB, fontname="Helvetica", fontsize=18, labelloc=t, label="Journey 2: Sign in", nodesep=0.3, ranksep=0.45, dpi=110, bgcolor=white];
+ node [shape=box, style="rounded,filled", fillcolor="#eef2ff", color="#4f46e5", fontname="Helvetica", fontsize=12];
+ edge [fontname="Helvetica", fontsize=10, color="#475569"];
+ node [margin="0.15,0.07"];
+a[label="E-mail + password"];l[label="Locked?",shape=diamond,style=filled,fillcolor="#fef3c7"];lk[label="423: try again in 15 minutes",fillcolor="#fee2e2",color="#be123c"];p[label="Password correct?",shape=diamond,style=filled,fillcolor="#fef3c7"];pe[label="Error. 3rd failure in 5 min locks",fillcolor="#fee2e2",color="#be123c"];t[label="6-digit code"];tc[label="Code correct?",shape=diamond,style=filled,fillcolor="#fef3c7"];te[label="ERR_INVALID_MFA",fillcolor="#fee2e2",color="#be123c"];f[label="Passkey registered?",shape=diamond,style=filled,fillcolor="#fef3c7"];fs[label="Face ID / fingerprint"];ok[label="Dashboard (30-minute session)",fillcolor="#dcfce7",color="#047857"];
+ a->l;l->lk[label="yes"];l->p[label="no"];p->pe[label="no"];pe->a;p->t[label="yes"];t->tc;tc->te[label="no"];te->t;tc->f[label="yes"];f->fs[label="yes"];fs->ok;f->ok[label="no"];
+}

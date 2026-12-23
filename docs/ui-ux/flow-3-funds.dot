@@ -1,0 +1,8 @@
+digraph G {
+ graph [rankdir=TB, fontname="Helvetica", fontsize=18, labelloc=t, label="Journey 3: Deposit or withdraw", nodesep=0.3, ranksep=0.45, dpi=110, bgcolor=white];
+ node [shape=box, style="rounded,filled", fillcolor="#eef2ff", color="#4f46e5", fontname="Helvetica", fontsize=12];
+ edge [fontname="Helvetica", fontsize=10, color="#475569"];
+ node [margin="0.15,0.07"];
+a[label="Overview: enter amount"];t[label="Which button?",shape=diamond,style=filled,fillcolor="#fef3c7"];c[label="Confirmation modal"];v[label="Valid, not frozen,\nwithin limits?",shape=diamond,style=filled,fillcolor="#fef3c7"];e[label="Error toast; balance unchanged",fillcolor="#fee2e2",color="#be123c"];x[label="Atomic DB transaction\n+ ledger entry"];o[label="Below $0?",shape=diamond,style=filled,fillcolor="#fef3c7"];w[label="Overdraft warning",fillcolor="#fef3c7"];ok[label="Success, balance updates",fillcolor="#dcfce7",color="#047857"];
+ a->t;t->v[label="Deposit"];t->c[label="Withdraw"];c->a[label="Cancel"];c->v[label="Withdraw"];v->e[label="no"];e->a;v->x[label="yes"];x->o;o->w[label="yes"];o->ok[label="no"];
+}

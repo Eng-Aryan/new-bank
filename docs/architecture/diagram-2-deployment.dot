@@ -1,0 +1,8 @@
+digraph G {
+ graph [rankdir=LR, fontname="Helvetica", fontsize=18, labelloc=t, label="Diagram 2: Deployment and CI/CD", nodesep=0.3, ranksep=0.45, dpi=110, bgcolor=white];
+ node [shape=box, style="rounded,filled", fillcolor="#eef2ff", color="#4f46e5", fontname="Helvetica", fontsize=12];
+ edge [fontname="Helvetica", fontsize=10, color="#475569"];
+ Dev[label="Developer"]; GH[label="GitHub\nPull request + CI (lint, test, build)"]; J[label="Jenkins\nsecrets scan, SAST, audit, tests,\nbuild, staging, approval"]; An[label="Ansible playbook"]; I[label="Internet users"];
+ subgraph cluster_s { label="Production server (Ubuntu), firewall: 22, 80, 443"; style=dashed; C[label="tls (Caddy)\n:80 :443"]; W[label="client (nginx)\n127.0.0.1:8000"]; A[label="server (Node)\n127.0.0.1:5000"]; M[label="mongo\nno published port", shape=cylinder]; K[label="backup"]; V[label="volumes: mongo-data, mongo-key,\ncaddy-data, ./backups", shape=folder]; C->W->A->M; K->M; M->V; }
+ Dev->GH->J->An; An->C[label="SSH: copy + docker compose up", lhead=cluster_s]; I->C[label="HTTPS 443"];
+}

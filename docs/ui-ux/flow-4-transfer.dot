@@ -1,0 +1,8 @@
+digraph G {
+ graph [rankdir=TB, fontname="Helvetica", fontsize=18, labelloc=t, label="Journey 4: Send money", nodesep=0.3, ranksep=0.45, dpi=110, bgcolor=white];
+ node [shape=box, style="rounded,filled", fillcolor="#eef2ff", color="#4f46e5", fontname="Helvetica", fontsize=12];
+ edge [fontname="Helvetica", fontsize=10, color="#475569"];
+ node [margin="0.15,0.07"];
+a[label="Send: pick payee or type account"];b[label="Amount and note"];r[label="Review screen\n(irreversible warning)"];c[label="Confirm and send?",shape=diamond,style=filled,fillcolor="#fef3c7"];v[label="Server checks pass?",shape=diamond,style=filled,fillcolor="#fef3c7"];e[label="Error toast, back to Details",fillcolor="#fee2e2",color="#be123c"];x[label="Debit + credit + ledger\n(one transaction)"];ok[label="Done screen",fillcolor="#dcfce7",color="#047857"];
+ a->b->r->c;c->a[label="Edit"];c->v[label="yes"];v->e[label="no"];e->a;v->x[label="yes"];x->ok;
+}
