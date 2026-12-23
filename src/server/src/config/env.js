@@ -10,7 +10,7 @@ export const env = {
   get adminEmail() { return process.env.ADMIN_EMAIL; },
   get adminPassword() { return process.env.ADMIN_PASSWORD; },
   // password-reset e-mail (optional: without SMTP_HOST the reset link is printed in the server log instead)
-  get appUrl() { return (process.env.APP_URL || this.rpOrigin).replace(/\/+$/, ''); },
+  get appUrl() { const raw = process.env.APP_URL || this.rpOrigin; let end = raw.length; while (end > 0 && raw.charCodeAt(end - 1) === 47) end--; return raw.slice(0, end); },
   get smtpHost() { return process.env.SMTP_HOST || ''; },
   get smtpPort() { return Number(process.env.SMTP_PORT) || 587; },
   get smtpUser() { return process.env.SMTP_USER || ''; },

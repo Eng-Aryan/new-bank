@@ -15,7 +15,7 @@ export function b32enc(buf) {
 
 export function b32dec(str) {
   let bits = 0, value = 0; const out = [];
-  for (const ch of String(str).toUpperCase().replace(/=+$/, '')) {
+  let raw = String(str).toUpperCase(); while (raw.endsWith("=")) raw = raw.slice(0, -1); for (const ch of raw) {
     const i = ALPHABET.indexOf(ch); if (i < 0) throw new Error('Invalid base32');
     value = (value << 5) | i; bits += 5;
     if (bits >= 8) { out.push((value >>> (bits - 8)) & 255); bits -= 8; }

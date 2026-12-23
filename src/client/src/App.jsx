@@ -173,7 +173,7 @@ export default function App() {
   const [loadError, setLoadError] = useState('');
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark'); const [toasts, setToasts] = useState([]);
   useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('theme', theme); }, [theme]);
-  const toast = useCallback((m, k = 'ok') => { const id = Math.random(); setToasts((t) => [...t, { id, m, k }]); setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3600); }, []);
+  const toastSeq = useRef(0); const toast = useCallback((m, k = 'ok') => { const id = (typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${++toastSeq.current}`; setToasts((t) => [...t, { id, m, k }]); setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3600); }, []);
   const refresh = useCallback(() => Promise.all([api('/accounts/me').then(setAcct), api('/transactions').then(setRows)]).then(() => setLoadError('')).catch((e) => setLoadError(e.message)), []);
   const boot = useCallback(() => api('/auth/me').then((u) => { setUser(u); if (u.totpEnabled) refresh(); else setView('security'); }).catch(() => setUser(null)), [refresh]);
   useEffect(() => { boot(); }, [boot]);
