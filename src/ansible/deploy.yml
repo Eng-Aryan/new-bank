@@ -74,12 +74,26 @@
       ansible.builtin.shell: |
         set -eu
         umask 077
+
+        JWT_VAL="{{ jwt_secret | default('') }}"
+        ENC_VAL="{{ enc_key | default('') }}"
+        BACKUP_VAL="{{ backup_passphrase | default('') }}"
+        MONGO_USER_VAL="{{ mongo_user | default('bank') }}"
+        MONGO_PASS_VAL="{{ mongo_pass | default('') }}"
+        COOKIE_SECURE_VAL="{{ cookie_secure | default('true') }}"
+
+        [ -n "$JWT_VAL" ] || JWT_VAL="$(openssl rand -hex 32)"
+        [ -n "$ENC_VAL" ] || ENC_VAL="$(openssl rand -hex 32)"
+        [ -n "$BACKUP_VAL" ] || BACKUP_VAL="$(openssl rand -hex 32)"
+        [ -n "$MONGO_PASS_VAL" ] || MONGO_PASS_VAL="$(openssl rand -hex 24)"
+
         {
-          echo "JWT_SECRET={{ jwt_secret | default('') | length > 0 | ternary(jwt_secret, lookup('pipe', 'openssl rand -hex 32')) }}"
-          echo "ENC_KEY={{ enc_key | default('') | length > 0 | ternary(enc_key, lookup('pipe', 'openssl rand -hex 32')) }}"
-          echo "BACKUP_PASSPHRASE={{ backup_passphrase | default('') | length > 0 | ternary(backup_passphrase, lookup('pipe', 'openssl rand -hex 32')) }}"
-          echo "MONGO_USER={{ mongo_user | default('bank') }}"
-          echo "MONGO_PASS={{ mongo_pass | default('') | length > 0 | ternary(mongo_pass, lookup('pipe', 'openssl rand -hex 24')) }}"
+          echo "JWT_SECRET=${JWT_VAL}"
+          echo "ENC_KEY=${ENC_VAL}"
+          echo "BACKUP_PASSPHRASE=${BACKUP_VAL}"
+          echo "MONGO_USER=${MONGO_USER_VAL}"
+          echo "MONGO_PASS=${MONGO_PASS_VAL}"
+          echo "COOKIE_SECURE=${COOKIE_SECURE_VAL}"
         } > .env
       args:
         chdir: "{{ app_dir }}/src"
