@@ -41,7 +41,7 @@ const router = Router();
   }));
 
   router.post('/transactions/transfer', auth, check([body('toAccount').matches(/^\d{10}$/).withMessage('Account numbers have 10 digits'),
-    body('amount').isFloat({ min: 0.01, max: 5000 }).withMessage('Transfer between $0.01 and $5,000'), body('note').optional().isString().trim().isLength({ max: 80 })]), run(async (req, res) => {
+    body('amount').isFloat({ min: 0.01, max: 2000 }).withMessage('Transfer between $0.01 and $2,000'), body('note').optional().isString().trim().isLength({ max: 80 })]), run(async (req, res) => {
     const cents = Math.round(req.body.amount * 100);
     const bal = await atomic(async (s) => {
       const me = await Account.findOne({ user: req.uid }).session(s), to = await Account.findOne({ number: req.body.toAccount }).session(s);

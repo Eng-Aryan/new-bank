@@ -141,7 +141,7 @@ function Transfer({ refresh }) {
   return (<form className="panel form" onSubmit={(e) => { e.preventDefault(); setStep(1); }}>{steps}<h3>Send money</h3>
     <PayeePicker onPick={(n) => setF((p) => ({ ...p, toAccount: n }))} />
     <label>Recipient account number<input value={f.toAccount} onChange={set('toAccount')} inputMode="numeric" maxLength="10" pattern="\d{10}" title="10 digits" required /></label>
-    <label>Amount (USD)<input type="number" step="0.01" min="0.01" value={f.amount} onChange={set('amount')} required /></label>
+    <label>Amount (USD)<input type="number" step="0.01" min="0.01" max="2000" value={f.amount} onChange={set('amount')} required /></label>
     <label>Note (optional)<input value={f.note} onChange={set('note')} maxLength="80" /></label><button className="btn">Review transfer</button></form>);
 }
 
