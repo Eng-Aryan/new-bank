@@ -260,6 +260,52 @@ pipeline {
                         }
                     }
                 }
+
+                stage('DAST (OWASP ZAP Baseline)') {
+                    steps {
+                        script {
+                            def status = 0
+
+                            timeout(time: 15, unit: 'MINUTES') {
+                                status = sh(returnStatus: true, script: '''
+                                    set -u
+                                    ZAP="zap-$BUILD_NUMBER"
+                                    trap 'docker rm -f -v "$ZAP" > /dev/null 2>&1' EXIT
+
+                                    rm -rf zap-reports
+                                    mkdir -p zap-reports
+
+                                    # Same Docker network as the staging app, so ZAP reaches it as "client"
+                                    docker create --name "$ZAP" \
+                                        --network "${COMPOSE_PROJECT_NAME}_internal" \
+                                        -v /zap/wrk \
+                                        ghcr.io/zaproxy/zaproxy:stable \
+                                        zap-baseline.py -t http://client:8080 \
+                                        -r zap-report.html -J zap-report.json > /dev/null || exit 3
+
+                                    docker start -a "$ZAP"
+                                    RESULT=$?
+
+                                    docker cp "$ZAP:/zap/wrk/." zap-reports/ || exit 3
+                                    exit $RESULT
+                                ''')
+                            }
+
+                            // 0 = clean, 2 = warnings, 1 = failures, anything else = scan error
+                            if (status == 2) {
+                                unstable('OWASP ZAP reported warnings. See zap-report.html.')
+                            } else if (status != 0) {
+                                error("OWASP ZAP scan failed (exit code ${status}).")
+                            }
+                        }
+                    }
+
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'zap-reports/*', allowEmptyArchive: true
+                        }
+                    }
+                }
             }
         }
 
